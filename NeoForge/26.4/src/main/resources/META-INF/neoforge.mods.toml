@@ -1,0 +1,52 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "CC0-1.0"
+
+[[mods]]
+modId = "custom_cover_image"
+version = "1.1.2"
+displayName = "Custom cover image"
+authors = "黑山大叔"
+logoFile = "assets/custom-cover-image/icon.png"
+description = '''
+自定义存档封面 —— 用两次 /cci 就能把游戏画面变成存档封面。
+
+作者：黑山大叔
+
+【中文使用说明】
+1. 进入一个单人存档。
+2. 第一次输入 /cci：屏幕中央出现 480×480 的取景框。
+3. 这时可以自由移动视角，把想当封面的画面放进框内。
+4. 第二次输入 /cci：自动截图、面积平均缩放到 64×64 并写入存档，取景框随即关闭。
+5. 聊天栏提示「封面已更新」就表示成功了。
+6. 退出到标题界面，打开「单人游戏」，存档列表里就会显示新封面。
+7. 中途反悔可以输入 /cci cancel 取消取景（不会截图）。
+
+【English usage】
+1. Enter a single-player world.
+2. Run /cci the first time: a 480x480 viewfinder appears in the centre of the screen.
+3. Move the camera freely and put the picture you want inside the viewfinder.
+4. Run /cci a second time: the view is captured, scaled down to 64x64 with area averaging, written into the save, and the viewfinder closes.
+5. A chat message confirming the cover was updated means it worked.
+6. Go back to the title screen and open Singleplayer - the world list now shows your new cover.
+7. Changed your mind? Run /cci cancel to leave aiming mode without capturing.
+
+【注意】
+- 只能在单人存档里使用；多人服务器上无法写入存档文件。
+- 封面会直接覆盖存档目录下的 icon.png，请自行备份重要的存档。
+- A single-player world is required; the save file cannot be modified on a multiplayer server.
+'''
+
+[[dependencies.custom_cover_image]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4.0.0-beta,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.custom_cover_image]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4,26.5)"
+ordering = "NONE"
+side = "CLIENT"

@@ -1,0 +1,11 @@
+{
+	"custom-cover-image.chat.prefix": "§a[Custom cover image] §r",
+	"custom-cover-image.hud.viewfinder-hint": "Viewfinder %1$s×%2$s  →  cover %3$s×%4$s      run /cci again to capture",
+	"custom-cover-image.msg.aiming-started": "§fViewfinder opened — move the camera to frame the shot, then §erun /cci again §fto capture",
+	"custom-cover-image.msg.cancelled": "§eAiming cancelled",
+	"custom-cover-image.msg.not-aiming": "§7Not in aiming mode",
+	"custom-cover-image.msg.singleplayer-only": "§cOnly works in a single-player world (this is not one)",
+	"custom-cover-image.msg.world-closed": "§cThe world was closed, capture cancelled",
+	"custom-cover-image.msg.capture-done": "§aCover updated! §7(%1$s×%2$s → icon.png)",
+	"custom-cover-image.msg.capture-failed": "§cFailed to save the cover: %1$s"
+}

@@ -1,0 +1,13 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+// 浜х墿鏂囦欢鍚?= <杩欎釜鍚嶅瓧>-<version>.jar
+rootProject.name = 'custom-cover-image-fabric-26.4'
