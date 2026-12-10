@@ -1,0 +1,93 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'maven-publish'
+}
+
+repositories {
+	// Add repositories to retrieve artifacts from in here.
+	// You should only use this when depending on other mods because
+	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
+	// for more information about repositories.
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"custom-cover-image" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	// 关键 1：按 UTF-8 读写。
+	// 不设的话中文 Windows 上会按 GBK 处理，fabric.mod.json 里的中文全变乱码。
+	filteringCharset = "UTF-8"
+
+	filesMatching("fabric.mod.json") {
+		// 关键 2：不要用 expand()。
+		// Groovy 的模板引擎会把 JSON 描述里的 \n 转义还原成真正的换行符，
+		// 生成非法 JSON（字符串里出现裸控制字符），模组会直接加载失败。
+		// 这里只做一次字面量替换，不碰其他任何字符。
+		filter { String line -> line.replace('${version}', version.toString()) }
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	// 关键：源码里有中文字符串（聊天提示、模组说明）。
+	// 中文 Windows 上 javac 默认按 GBK 读取源文件，必须显式指定 UTF-8，否则游戏内会显示乱码。
+	it.options.encoding = "UTF-8"
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName"}
+	}
+}
+
+// configure the maven publication
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+
+	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+	repositories {
+		// Add repositories to publish to here.
+		// Notice: This block does NOT have the same function as the block in the top level.
+		// The repositories here will be used for publishing your artifact, not for
+		// retrieving dependencies.
+	}
+}

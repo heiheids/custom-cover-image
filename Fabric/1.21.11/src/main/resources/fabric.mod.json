@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "custom-cover-image",
+	"version": "${version}",
+	"name": "Custom cover image",
+	"description": "自定义存档封面 —— 用两次 /cci 就能把游戏画面变成存档封面。\n\n作者：黑山大叔\n\n【中文使用说明】\n1. 进入一个单人存档。\n2. 第一次输入 /cci：屏幕中央出现 480×480 的取景框。\n3. 这时可以自由移动视角，把想当封面的画面放进框内。\n4. 第二次输入 /cci：自动截图、面积平均缩放到 64×64 并写入存档，取景框随即关闭。\n5. 聊天栏提示「封面已更新」就表示成功了。\n6. 退出到标题界面，打开「单人游戏」，存档列表里就会显示新封面。\n7. 中途反悔可以输入 /cci cancel 取消取景（不会截图）。\n\n【English usage】\n1. Enter a single-player world.\n2. Run /cci the first time: a 480x480 viewfinder appears in the centre of the screen.\n3. Move the camera freely and put the picture you want inside the viewfinder.\n4. Run /cci a second time: the view is captured, scaled down to 64x64 with area averaging, written into the save, and the viewfinder closes.\n5. A chat message confirming the cover was updated means it worked.\n6. Go back to the title screen and open Singleplayer - the world list now shows your new cover.\n7. Changed your mind? Run /cci cancel to leave aiming mode without capturing.\n\n【注意】\n- 只能在单人存档里使用；多人服务器上无法写入存档文件。\n- 封面会直接覆盖存档目录下的 icon.png，请自行备份重要的存档。\n- A single-player world is required; the save file cannot be modified on a multiplayer server.",
+	"authors": [
+		"黑山大叔"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/custom-cover-image/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.heishandashu.customcoverimage.CustomCoverImageClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

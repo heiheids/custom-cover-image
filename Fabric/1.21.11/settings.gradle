@@ -1,0 +1,16 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+// 这里的名字决定了最终 jar 包的文件名：
+//   <archivesName>-<version>.jar
+// 所以产物是 custom-cover-image-fabric-1.21.11-1.0.0.jar
+// （模组英文名 + 模组 API + 适用游戏版本 + 模组开发版本）
+rootProject.name = 'custom-cover-image-fabric-1.21.11'
