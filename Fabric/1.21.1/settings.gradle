@@ -1,0 +1,13 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+// 产物文件名 = <这个名字>-<version>.jar
+rootProject.name = 'custom-cover-image-fabric-1.21.1'
