@@ -1,0 +1,73 @@
+// Minecraft 26.x 起 Mojang 不再发布官方映射表，游戏 jar 直接就是可读名称，
+// 所以这里用不重映射的插件 `net.fabricmc.fabric-loom`，也不写 mappings。
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"custom-cover-image" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// 本模组的代码全在 src/client，而 implementation 不会自动挂到 client 源集上，
+	// 所以这里显式再声明一次（否则 ClientModInitializer 找不到）。
+	"clientImplementation" "net.fabricmc:fabric-loader:${project.loader_version}"
+	"clientImplementation" "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	// UTF-8 读写，否则中文 Windows 上 fabric.mod.json 里的中文变乱码
+	filteringCharset = "UTF-8"
+
+	filesMatching("fabric.mod.json") {
+		// 不要用 expand()：Groovy 模板引擎会把 JSON 里的 \n 还原成真换行，
+		// 生成非法 JSON 导致模组加载失败。这里只做字面量替换。
+		filter { String line -> line.replace('${version}', version.toString()) }
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	// 26.x 的 Minecraft 本体要求 Java 25
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+	repositories {
+	}
+}
