@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.heishandashu.customcoverimage.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"HudMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

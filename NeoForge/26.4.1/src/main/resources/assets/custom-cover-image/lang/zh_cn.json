@@ -1,0 +1,11 @@
+{
+	"custom-cover-image.chat.prefix": "§a[自定义存档封面] §r",
+	"custom-cover-image.hud.viewfinder-hint": "取景框 %1$s×%2$s  →  封面 %3$s×%4$s      再输入一次 /cci 完成截图",
+	"custom-cover-image.msg.aiming-started": "§f取景框已打开 —— 移动视角把想当封面的画面放进框内，§e再输入一次 /cci §f完成截图",
+	"custom-cover-image.msg.cancelled": "§e已取消取景",
+	"custom-cover-image.msg.not-aiming": "§7当前不在取景模式",
+	"custom-cover-image.msg.singleplayer-only": "§c只能在单人存档中使用（当前不是单人世界）",
+	"custom-cover-image.msg.world-closed": "§c存档已经关闭，取消截图",
+	"custom-cover-image.msg.capture-done": "§a封面已更新！ §7(%1$s×%2$s → icon.png)",
+	"custom-cover-image.msg.capture-failed": "§c封面保存失败：%1$s"
+}
