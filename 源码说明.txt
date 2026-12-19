@@ -1,0 +1,131 @@
+自定义存档封面 / Custom cover image  ——  源码包
+作者：黑山大叔        版本：1.1
+
+================================================================
+一、这是什么
+================================================================
+Minecraft 客户端模组。在单人存档里输入两次 /cci，就能把游戏画面
+做成该存档的封面图（缩放到 64×64 写入存档目录的 icon.png）。
+
+第一次 /cci ：屏幕中央出现 480×480 取景框，此时可自由调整视角。
+第二次 /cci ：自动截图、缩放、写入存档，取景框关闭。
+/cci cancel ：取消取景，不截图。
+
+================================================================
+二、目录结构
+================================================================
+Fabric\<游戏版本>\       完整的 Fabric Gradle 工程，可直接构建
+NeoForge\<游戏版本>\     只有 Java 源码和 neoforge.mods.toml（构建方式见下）
+开发文档\                开发说明、26.4 适配说明、缩放算法自测程序、启动验证脚本
+
+游戏版本包含：1.21.1、1.21.11、26.1、26.2、26.3、26.4、26.4.1（26.4 与 26.4.1 版为 1.1.2）
+
+================================================================
+三、怎么构建
+================================================================
+【Fabric】
+  每个子目录都是标准 Loom 工程，进入目录执行：
+      gradlew.bat build
+  产物在 build\libs\ 下。
+  各工程的 gradle.properties 里已经固定好对应的
+  minecraft_version / loader_version / fabric_api_version，无需修改。
+
+  两点注意：
+    1) 26.x 的三个工程用的是 net.fabricmc.fabric-loom（不重映射版），
+       而且不写 mappings 声明 —— 因为 26.x 起 Mojang 不再发布官方映射表，
+       26.x 的 Minecraft 本身就已经是未混淆的。
+    2) 26.x 工程需要 Java 25（1.21.x 用 Java 21）。
+    3) 26.x 的依赖必须同时声明到 client 源集，否则找不到 ClientModInitializer。
+
+【NeoForge】
+  NeoForge 子目录里没有 Gradle 工程，是直接用 javac 对着「运行时 jar」编译的。
+  这样编译出来的字节码，其引用的每个符号都必然存在于真实运行时，链接一定成立。
+
+  步骤：
+    1) 用 javac 编译：
+         javac --release <21 或 25> -encoding UTF-8 -cp <classpath> -d classes <所有 .java>
+    2) 把 src\main\resources 里的内容拷进 classes
+    3) 打包：
+         jar cf 输出.jar -C classes .
+
+  classpath 需要的 jar（都能在游戏实例的 .minecraft\libraries 里找到）：
+      - 该版本的 Minecraft 客户端 jar
+        （NeoForge 运行时用的是 Mojang 官方映射名，mod 不做重映射）
+      - neoforge-<版本>-universal.jar
+      - fancymodloader 的 loader jar        （提供 @Mod 注解）
+      - bus jar                             （提供 IEventBus）
+      - mergetool 的 api jar                （提供 Dist 枚举）
+      - brigadier、slf4j-api
+
+  1.21.11 这一版编译时还额外需要一个纯编译期的空壳：
+      原因是用 Fabric 侧 Loom 重映射出的 MC jar 里，MinecraftServer 被注入了
+      net.fabricmc.fabric.api.resource.v1.DataResourceStore 接口，NeoForge 编译时
+      找不到这个类。空壳只是让 javac 能完成类型解析，产物里不含任何 fabric 引用
+      （已逐个 class 校验过）。
+      public interface net.fabricmc.fabric.api.resource.v1.DataResourceStore {}
+
+================================================================
+四、各版本 API 差异（移植时的核心资料）
+================================================================
+【1.21.1 与 1.21.11】
+  资源定位符      ResourceLocation            ->  Identifier
+  HUD 注册        HudRenderCallback           ->  HudElementRegistry
+  绘制上下文      GuiGraphics                 ->  GuiGraphicsExtractor（26.x 才换）
+  截图            takeScreenshot(rt) 返回图像  ->  takeScreenshot(rt, 回调)   [1.21.6 起]
+  NativeImage     getPixelRGBA/setPixelRGBA   ->  getPixel/setPixel          [1.21.6 起]
+
+【26.1 与 26.2】
+  主渲染目标      Minecraft.getMainRenderTarget()
+               -> GameRenderer.mainRenderTarget()
+  这是 26.1 与 26.2/26.3 之间唯一的不兼容点，所以 26.1 必须单独构建。
+
+【26.2 与 26.3】
+  完全兼容：两边编出来的 class 文件字节完全一致，因此合并成一个 jar。
+
+【26.3 与 26.4】
+  HudElement.extractRenderState 从两参数 (GuiGraphicsExtractor, DeltaTracker)
+  改成一参数 (GuiGraphicsExtractor)，每帧状态改由 update(DeltaTracker) 提供。
+  其余 API 与 26.3 一致。NeoForge 侧还要注意依赖区间：运行时版本是
+  26.4.0.0-beta，Maven 语义下小于 26.4，故 versionRange 必须写 [26.4.0.0-beta,)。
+
+【26.4 与 26.4.1】
+  Fabric 侧零改动（只换依赖坐标：fabric-api 0.170.0+26.4.1）。
+  NeoForge 侧 HUD 事件 RenderGuiEvent.Post 改名为 RenderHudEvent.Post（getGuiGraphics 不变）；
+  且 26.4.1 的 Hud 绘制走了 HudLayerManager.render，F1 隐藏 HUD 时事件照样触发。
+  NeoForge 运行时版本是 26.4.1.3-beta，依赖区间写 [26.4.1.3-beta,)。
+
+【HUD 显隐（截图时用来排除 UI）】
+  1.21.1 / 1.21.11 / 26.1  ->  Minecraft.options.hideGui
+  26.2 / 26.3              ->  Minecraft.gui.hud.toggle() / isHidden()
+  26.2 起 Options.hideGui 字段被移除了，状态搬到了 Gui 里的 Hud 上。
+
+【Fabric 与 NeoForge 的 modId 不能通用】
+  Fabric    : custom-cover-image （允许连字符）
+  NeoForge  : custom_cover_image （NeoForge 强制 ^[a-z][a-z0-9_]{1,63}$，不接受连字符）
+
+================================================================
+五、踩过的坑（避免重复踩）
+================================================================
+1. NeoForge 拒绝带连字符的 modId，报 InvalidModFileException。
+2. NeoForge 26.3.0.56-beta 有必崩 bug：当没有任何模组声明更新检查地址时，
+   VersionChecker.startVersionCheck() 会提前 return，导致
+   NeoForgeVersionCheck.getStatus() 永远为 null，主菜单渲染时空指针。
+   零模组也照崩。用 26.3.0.57-beta 及以上可解决（该版把数组式 enum switch
+   换成了 invokedynamic enumSwitch，能处理 null）。
+3. 26.x 的 Fabric 依赖要显式加到 client 源集，否则找不到 ClientModInitializer。
+4. Fabric 的 fabric.mod.json 不能用 Groovy 的 expand()，会把 \n 转义变成真换行
+   从而破坏 JSON；要用 filteringCharset + filter。
+5. NeoForge 的依赖区间写得比运行时版本还高会被拒载：运行时是 26.4.0.0-beta,
+   而 [26.4,) 判定它「低于 26.4」，必须写 [26.4.0.0-beta,)。
+6. Fabric 26.4 的 HudElement 只剩一参数（见上一节），照抄 26.3 的 lambda 会编译失败。
+7. Loom 1.19.7 要求 Gradle 9.8.0 以上，26.3 工程的 wrapper 9.7.1 不够。
+8. 用 PowerShell 的 Get-Content -Raw 读写无 BOM 的 UTF-8 文件，Windows
+   PowerShell 5.1 会按 GBK 解码，中文会被永久损坏。要用
+   [System.IO.File]::ReadAllText / WriteAllText。
+
+================================================================
+六、文件命名规则
+================================================================
+<模组英文名>-<加载器>-<适用游戏版本[-版本范围]>-<模组版本>.jar
+
+文件名里出现「版本-版本」（如 26.2-26.3）表示这一个 jar 同时适用于该范围。
